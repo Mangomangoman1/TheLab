@@ -1,0 +1,130 @@
+---
+import Site from '../layouts/Site.astro'
+import { ArrowRight } from '@lucide/astro'
+import { familyURL, motorURL, caseURL } from '../data/catalog'
+---
+
+<Site
+  title="About and methods"
+  description="How Object Lab traces the connections between appliances using public records, brand specifications and service catalogs."
+>
+  <div class="wrap page about">
+    <div class="page-head">
+      <h1>About Object Lab</h1>
+      <p class="lede">
+        What changes when the badge changes? We trace everyday products through certification records,
+        manufacturer specifications and service catalogs.
+      </p>
+    </div>
+    <div class="ruled">
+      <section>
+        <h2>Where to begin</h2>
+        <div>
+          <p>
+            Our first collection follows one <a href={familyURL}>family of portable dehumidifiers</a> in
+            the US market. The <a href="/library/">Index</a> contains 35 model entries. Six have enough
+            documentation to <a href="/compare/">compare</a> side by side.
+          </p>
+          <p>
+            For a trail through the evidence, try following{' '}
+            <a href={caseURL}>a control board from one brand to another</a>. Or start with the exception
+            that taught us to keep more than one possible part number on file,{' '}
+            <a href={motorURL}>a model with two motor listings</a>.
+          </p>
+        </div>
+      </section>
+      <section>
+        <h2>How we check a claim</h2>
+        <div>
+          <p>
+            <strong>Family membership.</strong> We match the full related basic model code in the
+            Association of Home Appliance Manufacturers’ 2025 dehumidifier list. The grouping concerns
+            energy performance. It leaves room for different features, service parts and warranties.
+          </p>
+          <p>
+            <strong>Specifications.</strong> We use the exact model number on historical ENERGY STAR
+            records for water removal and efficiency. For pump support, we check brand pages and flag
+            conflicts. We report published values without estimating noise, durability or savings.
+          </p>
+          <p>
+            <strong>Replacement parts.</strong> We compare identifiers within the same component type
+            after removing vendor prefixes. A match records what the catalogs list. A difference gives no
+            quality ranking. When we find multiple possibilities, we preserve them and mark the row
+            “Check.”
+          </p>
+          <a href="/evidence/" class="action">
+            Inspect and download the records <ArrowRight size={18} />
+          </a>
+        </div>
+      </section>
+      <section>
+        <h2>What remains open</h2>
+        <div>
+          <p>
+            We haven’t opened or tested any of these machines. The drawings and monochrome plates are
+            AI-generated illustrations of component types. They cannot identify an actual model,
+            installed part or assembly sequence.
+          </p>
+          <p>
+            The collection is a snapshot. Current stock, pricing and warranty coverage need separate
+            verification. Some historical files are no longer available from their original publishers.
+            We preserve their identifiers and link to alternate records where possible.
+          </p>
+        </div>
+      </section>
+      <section>
+        <h2>Corrections</h2>
+        <div>
+          <p>
+            If you find an error, please include the record address, exact model and a public source.
+            Keep serial numbers and personal details out of public reports. Changes to the collection are
+            recorded in the{' '}
+            <a href="https://github.com/Mangomangoman1/TheLab/commits/main/">project history</a>.
+          </p>
+          <a class="action" href="https://github.com/Mangomangoman1/TheLab/issues/new">
+            Report a correction on GitHub <ArrowRight size={18} />
+          </a>
+        </div>
+      </section>
+    </div>
+  </div>
+</Site>
+<style>
+  .about {
+    max-width: 1160px;
+  }
+  section {
+    display: grid;
+    grid-template-columns: 36% 1fr;
+    gap: 6%;
+    padding-block: clamp(34px, 5vw, 76px);
+    border-bottom: 1px solid var(--rule);
+  }
+  section h2 {
+    font-size: clamp(28px, 2.7vw, 42px);
+  }
+  section p {
+    font-size: clamp(17px, 1.35vw, 21px);
+    line-height: 1.63;
+  }
+  section p + p {
+    margin-top: 22px;
+  }
+  section p a {
+    text-decoration: underline;
+    text-decoration-color: #a5a399;
+    text-underline-offset: 0.16em;
+  }
+  section .action {
+    margin-top: 20px;
+    white-space: normal;
+  }
+  @media (max-width: 760px) {
+    section {
+      display: block;
+    }
+    h2 {
+      margin-bottom: 24px;
+    }
+  }
+</style>

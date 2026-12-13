@@ -1,0 +1,169 @@
+---
+import Site from './Site.astro'
+import Share from '../components/Share.astro'
+import Sources from '../components/Sources.astro'
+import Plate from '../components/Plate.astro'
+import { ArrowRight } from '@lucide/astro'
+import { investigations, reviewDate, type Citation } from '../data/catalog'
+interface Props {
+  index: number
+  sources: Citation[]
+}
+const { index, sources } = Astro.props
+const story = investigations[index]
+const next = investigations[1 - index]
+---
+
+<Site title={story.title} section="Investigations" image="/archive.webp" description={story.summary}>
+  <article class="wrap page story">
+    <div class="between">
+      <div class="trail">
+        <a href="/investigations/">Investigations</a>
+        <span>Study {story.number}</span>
+      </div>
+      <Share />
+    </div>
+    <div class="opening">
+      <div>
+        <h1>{story.title}</h1>
+        <p class="lede">{story.summary}</p>
+        <p class="fine">{reviewDate} · US market</p>
+      </div>
+      <div>
+        <Plate
+          image={story.image}
+          alt={
+            index === 0 ? 'Concept image of a control board' : 'Concept image of a portable dehumidifier'
+          }
+        />
+        <p class="fine legend">Fig. 0{index + 1} / Concept illustration</p>
+      </div>
+    </div>
+    <div class="prose">
+      <slot />
+    </div>
+    <Sources items={sources} />
+    <div class="section">
+      <div class="eyebrow">More investigations</div>
+      <a class="rowlink" href={next.href}>
+        <h2>{next.title}</h2>
+        <ArrowRight size={24} />
+      </a>
+    </div>
+  </article>
+</Site>
+<style is:global>
+  .story {
+    max-width: 1230px;
+    padding-top: clamp(22px, 3vw, 50px);
+  }
+  .opening {
+    display: grid;
+    grid-template-columns: 54% 38%;
+    gap: 8%;
+    align-items: center;
+    margin-block: clamp(40px, 5vw, 80px) clamp(62px, 7vw, 116px);
+  }
+  .opening h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(55px, 6.3vw, 98px);
+    line-height: 0.99;
+    letter-spacing: -0.06em;
+    font-weight: 400;
+  }
+  .opening .lede {
+    max-width: 38ch;
+    margin: 26px 0;
+  }
+  .legend {
+    margin-top: 12px;
+  }
+  .prose {
+    width: min(100%, 680px);
+    margin: auto;
+    font:
+      400 clamp(19px, 1.56vw, 23px)/1.6 Georgia,
+      'Times New Roman',
+      serif;
+    letter-spacing: -0.013em;
+    overflow-wrap: anywhere;
+  }
+  .prose h2 {
+    font-family: 'Inter Variable', Arial, sans-serif;
+    font-size: clamp(30px, 2.6vw, 40px);
+    line-height: 1.1;
+    letter-spacing: -0.052em;
+    margin: 1.7em 0 0.65em;
+  }
+  .prose p {
+    margin-bottom: 1.15em;
+    line-height: 1.64;
+  }
+  .prose .code {
+    font-size: 0.79em;
+    white-space: nowrap;
+  }
+  .prose .cta {
+    font:
+      500 16px 'Inter Variable',
+      Arial,
+      sans-serif;
+    margin-top: 30px;
+    text-decoration: none;
+  }
+  .prose .cta:hover {
+    color: white;
+  }
+  .prose .exhibit {
+    margin-block: 42px;
+    border-block: 1px solid var(--ink);
+    padding-block: 13px;
+  }
+  .prose .exhibit > div {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+  }
+  .prose .exhibit > div + div {
+    border-top: 1px solid var(--rule);
+  }
+  .prose .exhibit .code {
+    font-size: clamp(13px, 1.1vw, 17px);
+  }
+  .prose .exhibit .num {
+    font:
+      560 clamp(22px, 2.15vw, 32px) 'Inter Variable',
+      sans-serif;
+    letter-spacing: -0.05em;
+  }
+  .prose .exhibit .fine {
+    margin-bottom: 8px;
+    letter-spacing: 0;
+  }
+  .story .source-block {
+    max-width: 900px;
+    margin-inline: auto;
+  }
+  @media (max-width: 750px) {
+    .story > .between {
+      flex-wrap: wrap;
+      gap: 0;
+    }
+    .opening {
+      display: block;
+    }
+    .opening h1 {
+      font-size: clamp(52px, 12vw, 75px);
+    }
+    .opening > div + div {
+      margin: 34px auto 0;
+      max-width: 380px;
+    }
+    .prose .exhibit > div {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  }
+</style>

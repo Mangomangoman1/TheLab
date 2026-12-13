@@ -1,0 +1,24 @@
+---
+import Site from '../layouts/Site.astro'
+import { ArrowRight } from '@lucide/astro'
+---
+
+<Site title="Page not found" noindex>
+  <div class="wrap page">
+    <div class="page-head">
+      <div class="eyebrow">404 / Page not found</div>
+      <h1>We can’t find that record.</h1>
+      <p class="lede">
+        Try the model or part number in the Index, or follow a component from the home page.
+      </p>
+    </div>
+    <div class="inline">
+      <a href="/library/" class="cta">
+        Browse the Index <ArrowRight size={18} />
+      </a>
+      <a href="/" class="action">
+        Back to Object Lab
+      </a>
+    </div>
+  </div>
+</Site>

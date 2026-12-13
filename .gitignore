@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.astro/
+.vercel/
+.env*
+!.env.example
+.DS_Store
+playwright-report/
+test-results/
+*.log
+.vercel
+
+# Private planning notes and working mockups
+/PRODUCT-BRIEF.md
+/design/

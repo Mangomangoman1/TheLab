@@ -1,0 +1,364 @@
+---
+import Site from '../layouts/Site.astro'
+import { ArrowRight, ArrowLeft, ArrowUpRight } from '@lucide/astro'
+import { models, partURL, pairURL, familyURL, components } from '../data/catalog'
+const [p1, pel, c1, , dual, keystone] = models
+const labels = [
+  {
+    key: 'board',
+    x: 42,
+    y: 16,
+    lead: 'One board, two brands',
+    text: 'The Midea MAD50P1AWS and Pelonis PAD50P1ABL list the same replacement board. The Midea with a nearly identical name, MAD50C1AWS, lists a different one.',
+    a: p1,
+    b: pel,
+  },
+  {
+    key: 'motor',
+    x: 38,
+    y: 42,
+    lead: 'Two possible motors',
+    text: 'This motor appears under the Midea MAD50C1AWS. It also turns up under MAD50PS1WBL, alongside a second motor. The model number alone leaves a question open.',
+    a: c1,
+    b: dual,
+  },
+  {
+    key: 'compressor',
+    x: 42,
+    y: 65,
+    lead: 'A connection to Keystone',
+    text: 'The Keystone KSTAD504F and Midea MAD50C1AWS list the same compressor. Look one row lower in the comparison and even their air filters differ.',
+    a: keystone,
+    b: c1,
+  },
+] as const
+---
+
+<Site>
+  <div class="wrap hero">
+    <div class="intro" id="intro">
+      <div class="eyebrow">01 / Air treatment</div>
+      <h1>
+        Portable
+        <br />
+        dehumidifiers
+      </h1>
+      <p class="lede">Six models have the same rated capacity. What else do they share?</p>
+    </div>
+    <div class="assembly">
+      <img
+        src="/assembly.webp"
+        alt="Exploded illustration of a portable dehumidifier with a control board, fan and compressor"
+        fetchpriority="high"
+        width="1254"
+        height="1254"
+      />
+      {labels.map(({ key, x, y }, i) => (
+        <a
+          class="pin"
+          href={'#' + key}
+          aria-label={'Inspect ' + components[key][0].toLowerCase()}
+          data-pick={key}
+          style={{ left: x + '%', top: y + '%' }}
+        >
+          <span>0{i + 1}</span>
+        </a>
+      ))}
+    </div>
+    <div id="chooser" class="ruled">
+      {labels.map(({ key }, i) => (
+        <a href={'#' + key} data-pick={key} class="rowlink">
+          <span class="num code">0{i + 1}</span>
+          {components[key][0]}
+          <ArrowRight size={21} />
+        </a>
+      ))}
+    </div>
+    {labels.map(({ key, lead, text, a, b }, i) => (
+      <section class="detail" data-detail={key} hidden>
+        <a href="/" class="action close">
+          <ArrowLeft size={18} /> All components
+        </a>
+        <div class="eyebrow">
+          0{i + 1} / {components[key][0]}
+        </div>
+        <h1>{lead}</h1>
+        <p class="lede">{text}</p>
+        <div class="ruled">
+          <a href={partURL(a.parts[key][0])} class="rowlink">
+            Part <span class="code">{a.parts[key][0]}</span>
+            <ArrowRight size={20} />
+          </a>
+          <a href={pairURL(a.code, b.code)} class="rowlink">
+            Compare these models <ArrowRight size={20} />
+          </a>
+        </div>
+      </section>
+    ))}
+  </div>
+  <div class="caption">
+    <div class="wrap between fine">
+      <span>Fig. 01 / Concept illustration</span>
+      <a href="/about/">
+        Document research <ArrowUpRight size={15} />
+      </a>
+    </div>
+  </div>
+  <div class="wrap collection">
+    <div class="eyebrow">Collection 01</div>
+    <div>
+      <h2>One family, sixteen brands.</h2>
+      <p class="lede">
+        The same code appears beside 35 dehumidifiers in a single year’s verification list. Follow it
+        from Amazon Basics to Toshiba.
+      </p>
+      <a href={familyURL} class="action">
+        Explore the family map <ArrowRight size={19} />
+      </a>
+    </div>
+  </div>
+</Site>
+<script>
+  const picks = [...document.querySelectorAll<HTMLAnchorElement>('[data-pick]')]
+  const panels = [...document.querySelectorAll<HTMLElement>('[data-detail]')]
+  const intro = document.querySelector<HTMLElement>('#intro')!
+  const chooser = document.querySelector<HTMLElement>('#chooser')!
+  function render(move = false) {
+    const key = location.hash.slice(1)
+    const choice = panels.find((p) => p.dataset.detail === key)
+    chooser.hidden = !!choice
+    intro.hidden = !!choice
+    panels.forEach((panel) => (panel.hidden = choice !== panel))
+    picks.forEach((pick) => pick.setAttribute('aria-expanded', String(pick.dataset.pick === key)))
+    if (move) {
+      const target =
+        choice?.querySelector<HTMLAnchorElement>('a') || chooser.querySelector<HTMLAnchorElement>('a')!
+      target.focus({ preventScroll: true })
+      if (window.matchMedia('(max-width:750px)').matches)
+        document.querySelector('.hero')!.scrollIntoView({ block: 'start' })
+    }
+  }
+  picks.forEach((pick) => {
+    function highlight(on: boolean) {
+      picks
+        .filter((el) => el.dataset.pick === pick.dataset.pick)
+        .forEach((el) => el.classList.toggle('lit', on))
+    }
+    pick.addEventListener('pointerenter', () => highlight(true))
+    pick.addEventListener('pointerleave', () => highlight(false))
+    pick.addEventListener('click', () => highlight(false))
+  })
+  function close() {
+    history.pushState({}, '', location.pathname + location.search)
+    render(true)
+  }
+  panels.forEach((panel) =>
+    panel.querySelector('.close')!.addEventListener('click', (e) => {
+      e.preventDefault()
+      close()
+    }),
+  )
+  window.addEventListener('hashchange', () => render(true))
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && chooser.hidden && !document.querySelector('dialog[open]')) close()
+  })
+  render()
+</script>
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: 40fr 54fr;
+    column-gap: 6%;
+    grid-template-rows: auto auto;
+    align-content: center;
+    min-height: clamp(580px, calc(100svh - var(--mast) - 68px), 900px);
+    padding-block: clamp(26px, 2.1vw, 42px);
+  }
+  .intro {
+    grid-area: 1/1;
+    align-self: end;
+    animation: enter 0.45s ease-out;
+  }
+  .intro h1 {
+    margin-block: 0.38em 0.29em;
+    font-size: clamp(40px, 5.28vw, 86px);
+    line-height: 0.995;
+    letter-spacing: -0.078em;
+    font-weight: 665;
+  }
+  .intro p {
+    max-width: 27ch;
+  }
+  .assembly {
+    grid-area: 1/2/3/3;
+    position: relative;
+    align-self: center;
+    justify-self: center;
+    width: min(105%, max(545px, calc(100svh - var(--mast) - 110px)));
+    aspect-ratio: 1;
+  }
+  .assembly img {
+    display: block;
+    height: auto;
+    mix-blend-mode: multiply;
+    width: 100%;
+  }
+  .pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: clamp(46px, 4.2vw, 66px);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+  }
+  .pin span {
+    width: 70%;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    color: white;
+    background: var(--ink);
+    border: 1.5px solid white;
+    border-radius: 50%;
+    font: 400 clamp(12px, 1vw, 16px) var(--mono);
+    box-shadow: 0 2px 7px #22140830;
+    transition:
+      transform 0.2s,
+      background 0.2s;
+  }
+  .pin.lit span,
+  .pin[aria-expanded='true'] span {
+    background: var(--red);
+    transform: scale(1.16);
+  }
+  #chooser {
+    grid-area: 2/1;
+    align-self: start;
+    margin-top: clamp(30px, 3.65vw, 64px);
+    width: 98%;
+  }
+  .hero .rowlink {
+    font-size: clamp(16px, 1.4vw, 22px);
+    font-weight: 500;
+    letter-spacing: -0.032em;
+    padding-block: clamp(13px, 1.25vw, 21px);
+    gap: 1.02em;
+  }
+  .hero .code {
+    font-size: 0.76em;
+    font-weight: 400;
+  }
+  .rowlink.lit {
+    color: var(--red);
+  }
+  .detail {
+    grid-area: 1/1/3/2;
+    align-self: center;
+    animation: enter 0.3s ease-out;
+  }
+  .close {
+    margin-bottom: clamp(20px, 3vw, 50px);
+  }
+  .detail h1 {
+    font-size: clamp(40px, 4.6vw, 78px);
+    margin: 0.33em 0;
+    letter-spacing: -0.07em;
+  }
+  .detail p {
+    font-size: clamp(17px, 1.43vw, 23px);
+    max-width: 42ch;
+  }
+  .detail .ruled {
+    margin-top: 35px;
+  }
+  .caption {
+    border-block: 1px solid var(--rule);
+  }
+  .caption div {
+    min-height: 65px;
+    font-size: clamp(12px, 1.02vw, 15px);
+  }
+  .caption a {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .collection {
+    display: grid;
+    grid-template-columns: 34% 1fr;
+    padding-block: clamp(70px, 9vw, 146px);
+  }
+  .collection h2 {
+    font-size: clamp(40px, 4.9vw, 80px);
+    margin-bottom: 25px;
+  }
+  .collection p {
+    max-width: 46ch;
+  }
+  .collection a {
+    margin-top: 25px;
+    font-size: 18px;
+  }
+  @media (max-width: 1000px) and (min-width: 751px) {
+    .hero {
+      grid-template-columns: 43fr 53fr;
+      column-gap: 4%;
+      min-height: 550px;
+    }
+  }
+  @media (max-width: 750px) {
+    .hero {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding-block: 34px 32px;
+    }
+    .hero > * {
+      width: 100%;
+      align-self: stretch;
+    }
+    .intro h1 {
+      font-size: clamp(41px, 11.8vw, 72px);
+    }
+    .intro p {
+      max-width: 35ch;
+      font-size: clamp(17px, 4.5vw, 22px);
+    }
+    .assembly {
+      width: min(100%, 420px);
+      margin: 7px auto;
+    }
+    .pin {
+      width: 48px;
+    }
+    #chooser {
+      margin: 0;
+      width: 100%;
+    }
+    .hero .rowlink {
+      padding-block: 15px;
+    }
+    .caption div {
+      font-size: 11px;
+      gap: 8px;
+      min-height: 51px;
+      flex-wrap: wrap;
+      padding-block: 10px;
+    }
+    .caption a {
+      gap: 2px;
+    }
+    .close {
+      margin-bottom: 16px;
+    }
+    .detail .ruled {
+      margin-top: 22px;
+    }
+    .collection {
+      display: block;
+    }
+    .collection .eyebrow {
+      margin-bottom: 25px;
+    }
+  }
+</style>

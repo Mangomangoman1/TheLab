@@ -1,0 +1,464 @@
+---
+import Site from '../layouts/Site.astro'
+import Share from './Share.astro'
+import Sources from './Sources.astro'
+import { ArrowUpRight, ChevronDown, ArrowLeftRight, ArrowRight } from '@lucide/astro'
+import {
+  models,
+  modelSources,
+  modelURL,
+  partURL,
+  pairURL,
+  compareRows,
+  motorURL,
+  caseURL,
+  type Model,
+  type Citation,
+} from '../data/catalog'
+interface Props {
+  left: Model
+  right: Model
+  landing?: boolean
+}
+const { left, right, landing } = Astro.props
+const selection = [left, right]
+const rows = compareRows(left, right)
+const checkMotor = rows.some((r) => r.status === 'Check')
+const withPump = selection.filter((m) => m.pump === 'Yes')
+const without = selection.find((m) => m.pump === 'No')
+const unsure = selection.filter((m) => m.pump !== 'Yes' && m.pump !== 'No')
+const conclusion =
+  withPump.length === 2
+    ? 'Both models have a built-in pump.'
+    : withPump.length === 1
+      ? without
+        ? 'The model with a built-in pump is ' + withPump[0].code + '.'
+        : 'Only ' + withPump[0].code + ' has a confirmed pump.'
+      : 'We can’t confirm a pump on either model.'
+const detail =
+  withPump.length === 2
+    ? 'For a sink above the unit, check the required lift and hose length in each manual.'
+    : without
+      ? 'Midea lists no built-in pump on ' +
+        without.code +
+        '. For a sink above the unit, check the pump’s lift limit in the manual. A gravity drain needs a downhill route.'
+      : 'If the drain is above the machine, verify pump support and lift height for the exact model.'
+const specs = [
+  {
+    name: 'Built-in pump',
+    values: selection.map((m) => m.pump),
+    status: unsure.length ? 'Check' : left.pump === right.pump ? 'Match' : 'Different',
+  },
+  {
+    name: 'Daily water removal',
+    values: selection.map((m) => m.capacity + ' pints'),
+    status: left.capacity === right.capacity ? 'Match' : 'Different',
+  },
+  {
+    name: 'Integrated energy factor',
+    values: selection.map((m) => m.efficiency + ' L/kWh'),
+    status: left.efficiency === right.efficiency ? 'Match' : 'Different',
+  },
+]
+const sources: Citation[] = [
+  ['Object Lab · Historical rating records', '/evidence/'],
+  ...selection.flatMap(modelSources),
+]
+const [first, second] = selection.toSorted((a, b) => models.indexOf(a) - models.indexOf(b))
+const canonical =
+  first === models[0] && second === models[2] ? '/compare/' : pairURL(first.code, second.code)
+---
+
+<Site
+  title={landing ? 'Compare dehumidifiers' : left.code + ' vs ' + right.code}
+  section="Compare"
+  {canonical}
+  description={
+    left.brand +
+    ' ' +
+    left.code +
+    ' vs ' +
+    right.brand +
+    ' ' +
+    right.code +
+    '. ' +
+    conclusion +
+    ' Compare rated capacity, efficiency and six components.'
+  }
+>
+  <div class="wrap page">
+    <div class="between heading">
+      <h1>Compare</h1>
+      <Share label="Copy comparison" />
+    </div>
+    <div class="grid picker">
+      <div class="controls">
+        <span class="micro">Dehumidifiers</span>
+        <label>
+          <input id="diff" type="checkbox" /> Differences only
+        </label>
+      </div>
+      {selection.map((m, i) => (
+        <div class="picker-cell">
+          <div class="selection">
+            <div class="brand">{m.brand}</div>
+            <div class="between">
+              <span class="code">{m.code}</span>
+              <ChevronDown size={22} />
+            </div>
+            <select aria-label={i === 0 ? 'First model' : 'Second model'} autocomplete="off">
+              {models.map((choice) => (
+                <option
+                  selected={choice === m}
+                  disabled={choice === selection[1 - i]}
+                  value={i === 0 ? pairURL(choice.code, right.code) : pairURL(left.code, choice.code)}
+                >
+                  {choice.brand} {choice.code}
+                </option>
+              ))}
+            </select>
+          </div>
+          <a href={modelURL(m.code)} class="action">
+            Model record <ArrowUpRight size={15} />
+          </a>
+        </div>
+      ))}
+      <a href={pairURL(right.code, left.code)} class="swap" aria-label="Swap models" title="Swap models">
+        <ArrowLeftRight size={16} />
+      </a>
+    </div>
+    <aside>
+      <div class="eyebrow">Drainage</div>
+      <div>
+        <h2>{conclusion}</h2>
+        <p>{detail}</p>
+        {unsure.map((m) => (
+          <p>
+            <strong>{m.brand}</strong> · {m.note}
+          </p>
+        ))}
+      </div>
+    </aside>
+    <section class="matrix">
+      <h2>Specifications</h2>
+      {specs.map((row) => (
+        <div class="grid entry" data-status={row.status}>
+          <div class="name">
+            {row.name}
+            <small>{row.status}</small>
+          </div>
+          {row.values.map((v) => (
+            <span>{v}</span>
+          ))}
+        </div>
+      ))}
+      <p id="same" class="note" hidden>
+        All three specifications match.
+      </p>
+      <p class="note">
+        Capacity and efficiency are historical ENERGY STAR ratings for the US market. Pump details come
+        from brand pages.
+      </p>
+    </section>
+    <section class="matrix">
+      <h2>Replacement parts</h2>
+      {rows.map((row) => (
+        <div class="grid entry" data-status={row.status}>
+          <div class="name">
+            {row.name}
+            <small>{row.status}</small>
+          </div>
+          {[row.left, row.right].map((ids) => (
+            <div>
+              {ids.map((id) => (
+                <a class="code textlink" href={partURL(id)}>
+                  {id}
+                </a>
+              ))}
+            </div>
+          ))}
+        </div>
+      ))}
+      {checkMotor && (
+        <p class="note">
+          Two motors appear under MAD50PS1WBL. We leave that row unresolved, even when one number
+          matches.{' '}
+          <a href={motorURL} class="textlink">
+            Read the investigation
+          </a>
+        </p>
+      )}
+      <p class="note">
+        A match means the same replacement number appears in both catalogs. Confirm the revision before
+        ordering. We haven’t tested these machines or compared current prices, noise or durability.
+      </p>
+      {!checkMotor && (
+        <a href={caseURL} class="action">
+          What can a shared part tell us? <ArrowRight size={18} />
+        </a>
+      )}
+    </section>
+    <Sources items={sources} />
+  </div>
+</Site>
+<script>
+  const diff = document.querySelector<HTMLInputElement>('#diff')!
+  const swap = document.querySelector<HTMLAnchorElement>('.swap')!
+  function update() {
+    const p = new URLSearchParams(location.search)
+    if (diff.checked) p.set('differences', '1')
+    else p.delete('differences')
+    const suffix = p.size ? '?' + p : ''
+    history.replaceState(null, '', location.pathname + suffix)
+    swap.search = suffix
+    document
+      .querySelectorAll<HTMLElement>('[data-status="Match"]')
+      .forEach((el) => (el.hidden = diff.checked))
+    const empty = document.querySelector<HTMLElement>('#same')!
+    empty.hidden = !!empty.parentElement!.querySelector('.entry:not([hidden])')
+  }
+  function reset() {
+    diff.checked = new URLSearchParams(location.search).has('differences')
+    document
+      .querySelectorAll<HTMLSelectElement>('.selection select')
+      .forEach((el) => (el.selectedIndex = [...el.options].findIndex((o) => o.defaultSelected)))
+    update()
+  }
+  diff.addEventListener('change', update)
+  document.querySelectorAll<HTMLSelectElement>('.selection select').forEach((select) =>
+    select.addEventListener('change', () => {
+      location.assign(select.value + location.search)
+    }),
+  )
+  reset()
+  window.addEventListener('pageshow', reset)
+</script>
+<style>
+  .page {
+    max-width: 1240px;
+  }
+  .heading {
+    margin-bottom: clamp(34px, 4.8vw, 70px);
+    flex-wrap: wrap;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 32% 34% 34%;
+    align-items: center;
+  }
+  .grid > *:nth-child(2),
+  .grid > *:nth-child(3) {
+    margin-left: clamp(20px, 2.25vw, 37px);
+    margin-right: clamp(20px, 2.25vw, 37px);
+  }
+  .picker {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--paper);
+    border-block: 1px solid;
+    padding-block: 20px 12px;
+  }
+  .picker-cell {
+    position: relative;
+  }
+  .selection {
+    position: relative;
+    cursor: pointer;
+  }
+  .selection select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .selection:focus-within,
+  .selection:hover {
+    color: var(--red);
+  }
+  .selection .brand {
+    font-weight: 610;
+    font-size: clamp(22px, 2.25vw, 35px);
+    letter-spacing: -0.05em;
+  }
+  .selection .between {
+    margin-top: 7px;
+    font-size: clamp(17px, 1.75vw, 26px);
+    gap: 6px;
+  }
+  .picker .action {
+    font-size: 14px;
+    color: var(--muted);
+    gap: 5px;
+    min-height: 32px;
+    margin-top: 4px;
+  }
+  .picker .action:hover {
+    color: var(--red);
+  }
+  .swap {
+    position: absolute;
+    left: 66%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    padding: 10px;
+    border: 1px solid var(--rule);
+    border-radius: 50%;
+    background: var(--paper);
+  }
+  .swap:hover {
+    border-color: currentColor;
+  }
+  .controls label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .controls input {
+    accent-color: var(--red);
+    width: 16px;
+    height: 16px;
+    margin: 0;
+  }
+  aside {
+    display: grid;
+    grid-template-columns: 32% 1fr;
+    margin: 0 0 clamp(45px, 5.5vw, 85px);
+    padding-block: 32px;
+    background: var(--tint);
+  }
+  aside > div {
+    padding-inline: clamp(20px, 2.25vw, 37px);
+  }
+  aside h2 {
+    font-size: clamp(24px, 2vw, 33px);
+    line-height: 1.2;
+    letter-spacing: -0.045em;
+  }
+  aside p {
+    margin-top: 10px;
+    max-width: 66ch;
+    color: #54554f;
+  }
+  .matrix {
+    margin-top: clamp(52px, 5.3vw, 84px);
+  }
+  .matrix h2 {
+    padding-bottom: 20px;
+    border-bottom: 1px solid;
+    font-size: clamp(28px, 2.65vw, 39px);
+  }
+  .entry {
+    font-size: clamp(16px, 1.4vw, 21px);
+    border-bottom: 1px solid var(--rule);
+    padding-block: 20px;
+    font-variant-numeric: tabular-nums;
+  }
+  .entry .code {
+    display: block;
+    font-size: 0.87em;
+    padding: 4px 0;
+    width: fit-content;
+  }
+  .name {
+    font-weight: 510;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .name small {
+    font: 400 clamp(11px, 0.91vw, 14px) var(--mono);
+    color: var(--red);
+  }
+  [data-status='Match'] small {
+    color: var(--muted);
+  }
+  @media (min-width: 761px) and (max-width: 1024px) {
+    .name {
+      display: grid;
+    }
+  }
+  @media (max-width: 760px) {
+    .heading {
+      gap: 12px;
+      margin-bottom: 25px;
+    }
+    .heading :global(.share) {
+      font-size: 13px;
+    }
+    .grid {
+      grid-template-columns: 1fr 1fr;
+      column-gap: 25px;
+    }
+    .grid > *:nth-child(2),
+    .grid > *:nth-child(3) {
+      margin: 0;
+    }
+    .picker {
+      padding-block: 12px 4px;
+    }
+    .controls {
+      grid-column: span 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .controls label {
+      margin: 0;
+      font-size: 13px;
+    }
+    .selection .between {
+      font-size: clamp(13px, 3.8vw, 19px);
+      margin-top: 4px;
+    }
+    .selection .between svg {
+      width: 16px;
+    }
+    .picker .action {
+      font-size: 12px;
+      margin: 0;
+    }
+    .swap {
+      left: 50%;
+      top: 57%;
+      padding: 5px;
+    }
+    .picker-cell:nth-child(2) {
+      padding-right: 7px;
+    }
+    .picker-cell:nth-child(3) {
+      padding-left: 7px;
+    }
+    aside {
+      display: block;
+      padding: 23px 0;
+      margin: 0;
+    }
+    aside h2 {
+      font-size: 22px;
+      margin-top: 9px;
+    }
+    aside p {
+      font-size: 15px;
+    }
+    .entry {
+      font-size: 16px;
+      row-gap: 12px;
+      padding-block: 17px;
+    }
+    .entry .code {
+      font-size: clamp(12px, 3.62vw, 16px);
+    }
+    .name {
+      grid-column: span 2;
+      font-weight: 600;
+    }
+  }
+</style>

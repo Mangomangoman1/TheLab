@@ -1,0 +1,97 @@
+---
+import '@fontsource-variable/inter'
+import '@fontsource/ibm-plex-mono/latin-400.css'
+import '../styles/site.css'
+import { Search, ArrowUpRight } from '@lucide/astro'
+import Finder from '../components/Finder.astro'
+interface Props {
+  title?: string
+  description?: string
+  section?: string
+  canonical?: string
+  noindex?: boolean
+  image?: string
+}
+const {
+  title,
+  description = 'Trace everyday appliances across brand names. Explore model families, compare exact parts lists and investigate what the labels leave out.',
+  section,
+  canonical = Astro.url.pathname,
+  noindex = false,
+  image = '/assembly.webp',
+} = Astro.props
+const fullTitle = title ? title + ' · Object Lab' : 'Object Lab — Inside everyday products'
+const nav = [
+  ['Index', '/library/'],
+  ['Compare', '/compare/'],
+  ['Investigations', '/investigations/'],
+]
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#faf9f5" />
+    <title>{fullTitle}</title>
+    <link rel="icon" href="/lab.svg" type="image/svg+xml" />
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex,follow" />}
+    {Astro.site && <link rel="canonical" href={new URL(canonical, Astro.site)} />}
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {Astro.site && <meta property="og:image" content={new URL(image, Astro.site)} />}
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header>
+      <div class="wrap mast">
+        <a href="/" class="logo" aria-label="Object Lab home">
+          <img src="/lab.svg" alt="" width="36" height="36" />
+          Object Lab
+        </a>
+        <nav aria-label="Main">
+          {nav.map(([name, href]) => (
+            <a {href} aria-current={section === name ? 'page' : undefined}>
+              {name}
+            </a>
+          ))}
+        </nav>
+        <button
+          class="open-search"
+          aria-label="Search Object Lab"
+          title="Search ( / )"
+          aria-haspopup="dialog"
+        >
+          <Search size={23} />
+        </button>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer>
+      <div class="wrap between">
+        <a href="/" class="footmark">
+          <img src="/lab.svg" alt="" width="21" height="21" />
+          Object Lab
+        </a>
+        <div class="footlinks">
+          <a href="/about/">About &amp; methods</a>
+          <a
+            href="https://github.com/Mangomangoman1/TheLab/issues/new"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Report a correction <ArrowUpRight size={14} />
+          </a>
+        </div>
+      </div>
+    </footer>
+    <Finder />
+  </body>
+</html>

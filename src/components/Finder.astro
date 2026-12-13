@@ -1,0 +1,192 @@
+---
+import { Search, ArrowUpRight, X } from '@lucide/astro'
+import { searchEntries, investigations, familyURL, partURL, caseURL, models } from '../data/catalog'
+---
+
+<dialog id="finder" aria-label="Search Object Lab">
+  <div class="query">
+    <Search size={22} />
+    <input
+      type="search"
+      aria-label="Search all records"
+      autofocus
+      placeholder="Model, part, brand or story…"
+      autocomplete="off"
+    />
+    <button aria-label="Close search">
+      <X size={23} />
+    </button>
+  </div>
+  <div class="results">
+    <div class="between">
+      <span class="eyebrow" aria-live="polite">
+        Starting points
+      </span>
+      <a class="fine" href="/library/">
+        View index ↗
+      </a>
+    </div>
+    <div id="suggested">
+      <a href={familyURL}>
+        All 16 brands in this family <ArrowUpRight size={18} />
+      </a>
+      <a href={partURL(models[0].parts.board[0])}>
+        The board shared by Midea and Pelonis <ArrowUpRight size={18} />
+      </a>
+      <a href={caseURL}>
+        {investigations[0].title} <ArrowUpRight size={18} />
+      </a>
+    </div>
+    <div id="found" hidden>
+      {searchEntries.map((e) => (
+        <a href={e.href} data-key={[e.id, e.title, e.brand, e.kind, e.detail].join(' ')}>
+          <span>
+            {e.title}
+            <small class="fine">
+              {e.kind} / {e.id}
+            </small>
+          </span>
+          <ArrowUpRight size={18} />
+        </a>
+      ))}
+    </div>
+    <p class="note" hidden>
+      No results in this collection. Try a shorter number or a brand like Midea.
+    </p>
+  </div>
+</dialog>
+<script>
+  import { matches } from '../data/filter'
+  const dialog = document.querySelector<HTMLDialogElement>('#finder')!
+  const field = dialog.querySelector('input')!
+  const suggested = dialog.querySelector<HTMLElement>('#suggested')!
+  const found = dialog.querySelector<HTMLElement>('#found')!
+  const rows = [...found.querySelectorAll('a')]
+  function update() {
+    const term = field.value.trim()
+    found.hidden = !term
+    suggested.hidden = !!term
+    let count = 0
+    for (const row of rows) {
+      row.hidden = !matches(row.dataset.key!, term)
+      if (!row.hidden) count++
+    }
+    dialog.querySelector('.eyebrow')!.textContent = term
+      ? count + (count === 1 ? ' result' : ' results')
+      : 'Starting points'
+    dialog.querySelector('p')!.hidden = count > 0
+    dialog.querySelector('.results')!.scrollTop = 0
+  }
+  function show() {
+    field.value = ''
+    update()
+    dialog.showModal()
+    field.focus()
+  }
+  document.querySelector('.open-search')!.addEventListener('click', show)
+  dialog.querySelector('button')!.addEventListener('click', () => dialog.close())
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog || (e.target as Element).closest('a')) dialog.close()
+  })
+  field.addEventListener('input', update)
+  dialog.addEventListener('keydown', (e) => {
+    const choices = [
+      ...(found.hidden ? suggested : found).querySelectorAll<HTMLAnchorElement>('a:not([hidden])'),
+    ]
+    const i = choices.indexOf(document.activeElement as HTMLAnchorElement)
+    if (e.key === 'Enter' && e.target === field) choices[0]?.click()
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault()
+      const next = i + (e.key === 'ArrowDown' ? 1 : -1)
+      ;(choices[next] || field).focus()
+    }
+  })
+  document.addEventListener('keydown', (e) => {
+    if (
+      !dialog.open &&
+      e.key === '/' &&
+      !e.metaKey &&
+      !e.ctrlKey &&
+      !e.altKey &&
+      !(e.target as Element)?.closest('input,textarea,select,[contenteditable]')
+    ) {
+      e.preventDefault()
+      show()
+    }
+  })
+</script>
+<style>
+  :global(body:has(dialog[open])) {
+    overflow: hidden;
+  }
+  dialog {
+    background: var(--paper);
+    color: var(--ink);
+    padding: 0;
+    border: none;
+    max-width: none;
+    width: min(670px, 94vw);
+    margin: 11svh auto 0;
+    max-height: 78svh;
+  }
+  dialog[open] {
+    animation: enter 0.18s ease-out;
+  }
+  dialog::backdrop {
+    background: rgb(27 28 24 / 0.48);
+    backdrop-filter: blur(5px);
+  }
+  .query {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 15px 22px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .query input {
+    background: transparent;
+    flex: 1;
+    border: 0;
+    min-width: 0;
+    padding: 10px 4px;
+    font-size: clamp(16px, 2.1vw, 22px);
+  }
+  .query button {
+    padding: 9px;
+    margin: -9px;
+  }
+  .results {
+    padding: 24px;
+    overflow: auto;
+    max-height: calc(78svh - 88px);
+  }
+  .results .between {
+    margin-bottom: 12px;
+  }
+  .results a:not(.fine) {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    align-items: center;
+    padding: 17px 0;
+  }
+  .results a:not([hidden]) ~ a {
+    border-top: 1px solid var(--rule);
+  }
+  small {
+    display: block;
+    margin-top: 6px;
+  }
+  @media (max-width: 600px) {
+    dialog {
+      margin-top: 3svh;
+    }
+    .query {
+      padding: 10px 15px;
+      gap: 8px;
+    }
+    .results {
+      padding: 18px;
+    }
+  }
+</style>

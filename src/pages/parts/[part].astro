@@ -1,0 +1,99 @@
+---
+import { ArrowRight } from '@lucide/astro'
+import Record from '../../layouts/Record.astro'
+import {
+  parts,
+  matching,
+  boardSource,
+  modelURL,
+  pairURL,
+  partURL,
+  motorURL,
+  caseURL,
+  type Citation,
+} from '../../data/catalog'
+export function getStaticPaths() {
+  return parts.map((part) => ({ params: { part: part.id.toLowerCase() }, props: part }))
+}
+const { id, key, title, description, matches } = Astro.props
+const sources: Citation[] = matches.map((m) => [
+  'Appliance Factory Parts · ' + m.brand + ' ' + m.code,
+  m.catalog,
+])
+const board = key === 'board' && id === '17120100A04094'
+if (board) sources.push(['Reliable Parts · Board cross-reference', boardSource])
+const alternatives = parts.filter((p) => p.key === key && p.id !== id)
+const doubtful = matches.some((m) => matching(m, key, id))
+const confirmed = matches.filter((m) => !matching(m, key, id))
+const [a, b] = confirmed.length >= 2 ? confirmed : matches
+---
+
+<Record type="Part" title={title} id={id} lede={description} {sources}>
+  <div class="split">
+    <section class="section">
+      <h2>
+        {matches.length === 1 ? 'One model lists this part' : matches.length + ' models list this part'}
+      </h2>
+      <div class="ruled">
+        {matches.map((m) => (
+          <a href={modelURL(m.code)} class="rowlink">
+            <span>
+              {m.brand}
+              {matching(m, key, id) && <small>Two possible motors</small>}
+            </span>
+            <span class="code">{m.code}</span>
+            <ArrowRight size={18} />
+          </a>
+        ))}
+      </div>
+      <p class="note">
+        Coverage is limited to the six models we reviewed. A catalog match cannot confirm the part fitted
+        to a particular unit.
+      </p>
+      {b && (
+        <a class="cta" href={pairURL(a.code, b.code)}>
+          Compare {a.brand === b.brand ? 'two models' : a.brand + ' and ' + b.brand}{' '}
+          <ArrowRight size={18} />
+        </a>
+      )}
+    </section>
+    <div class="blocks">
+      <section class="section">
+        <h2>Other numbers for this component</h2>
+        {alternatives.length ? (
+          <div class="ruled">
+            {alternatives.map((part) => (
+              <a href={partURL(part.id)} class="rowlink">
+                <span class="code" style="margin:0">
+                  {part.id}
+                </span>
+                <span style="margin-left:auto" class="fine">
+                  {part.matches.length} {part.matches.length === 1 ? 'model' : 'models'}
+                </span>
+                <ArrowRight size={18} />
+              </a>
+            ))}
+          </div>
+        ) : (
+          <p class="note">
+            All six catalogs list this one number. It is the only component in the study with a single
+            identifier across the entire set.
+          </p>
+        )}
+        <p class="note">
+          Different identifiers for the same component type may have different specifications. Never
+          assume they are substitutes.
+        </p>
+      </section>
+      {(board || doubtful) && (
+        <section class="section">
+          <div class="eyebrow">Investigation</div>
+          <a href={board ? caseURL : motorURL} class="rowlink">
+            {board ? 'How much can a badge tell you?' : 'One model, two possible motors'}{' '}
+            <ArrowRight size={19} />
+          </a>
+        </section>
+      )}
+    </div>
+  </div>
+</Record>

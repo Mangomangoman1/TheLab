@@ -1,0 +1,137 @@
+---
+import { ArrowRight, ArrowUpRight } from '@lucide/astro'
+import Record from '../../layouts/Record.astro'
+import {
+  familyRows,
+  studied,
+  modelSources,
+  familySources,
+  models,
+  familyURL,
+  familyCode,
+  pairURL,
+  keys,
+  components,
+  partURL,
+  modelURL,
+  motorURL,
+} from '../../data/catalog'
+export function getStaticPaths() {
+  return familyRows.map((row) => ({ params: { model: row.code.toLowerCase() }, props: row }))
+}
+const { brand, code } = Astro.props
+const m = studied(code)
+const [p, , c] = models
+const comparison = pairURL(code, code === p.code ? c.code : p.code)
+const lede = m
+  ? m.note
+  : brand +
+    ' appears in the same 2025 AHAM family as ' +
+    p.brand +
+    ' ' +
+    p.code +
+    '. We’ve checked the family entry for ' +
+    code +
+    '. Its individual ratings, pump and parts remain unreviewed.'
+const sources = m ? [...modelSources(m), ...familySources] : familySources
+const related = familyRows.filter((row) => row.brand === brand && row.code !== code)
+---
+
+<Record type="Model" title={brand + ' dehumidifier'} id={code} {lede} {sources} sparse={!m}>
+  <div class="split">
+    <div class="blocks">
+      {m && (
+        <section class="section">
+          <h2>Published specifications</h2>
+          <dl class="ruled">
+            <div>
+              <dt>Daily water removal</dt>
+              <dd>{m.capacity} pints</dd>
+            </div>
+            <div>
+              <dt>Integrated energy factor</dt>
+              <dd>{m.efficiency} L/kWh</dd>
+            </div>
+            <div>
+              <dt>Built-in pump</dt>
+              <dd>{m.pump}</dd>
+            </div>
+          </dl>
+          <p class="note">
+            US market · Historical ENERGY STAR record{' '}
+            <a class="textlink" href="/evidence/">
+              {m.energyId}
+            </a>
+            . Pump information comes from the brand.
+          </p>
+          <a href={comparison} class="cta">
+            Compare this model <ArrowRight size={19} />
+          </a>
+        </section>
+      )}
+      <section class="section">
+        <h2>Model family</h2>
+        <div class="ruled">
+          <a class="rowlink" href={familyURL + '?brand=' + encodeURIComponent(brand)}>
+            <span>
+              <span class="code">{familyCode}</span>
+              <small>35 models across 16 brands</small>
+            </span>
+            <ArrowUpRight size={19} />
+          </a>
+        </div>
+        <p class="note">
+          A family groups models by characteristics relevant to energy use. Individual features and
+          replacement parts can differ.
+        </p>
+      </section>
+    </div>
+    {m ? (
+      <section class="section">
+        <h2>Replacement parts</h2>
+        <div class="ruled">
+          {keys.map((k) =>
+            m.parts[k].map((id) => (
+              <a class="rowlink" href={partURL(id)}>
+                <span>
+                  {components[k][0]}
+                  {m.parts[k].length > 1 && <small>One of two listings</small>}
+                </span>
+                <span class="code">{id}</span>
+                <ArrowRight size={18} />
+              </a>
+            )),
+          )}
+        </div>
+        {m.parts.motor.length > 1 && (
+          <p class="note">
+            <a class="textlink" href={motorURL}>
+              Why are two fan motors listed?
+            </a>
+          </p>
+        )}
+        <p class="note">
+          These numbers come from service catalogs. Check the revision and serial number with the
+          supplier before ordering a replacement.
+        </p>
+      </section>
+    ) : (
+      <section class="section">
+        <h2>{related.length ? 'Also listed under ' + brand : 'Reviewed in this family'}</h2>
+        <div class="ruled">
+          {(related.length ? related : models).map((row) => (
+            <a href={modelURL(row.code)} class="rowlink">
+              {row.brand} <span class="code">{row.code}</span>
+              <ArrowRight size={18} />
+            </a>
+          ))}
+        </div>
+        {related.length > 0 && (
+          <a href="/library/?type=Model&reviewed=1" class="action">
+            View all six reviewed models <ArrowRight size={18} />
+          </a>
+        )}
+      </section>
+    )}
+  </div>
+</Record>

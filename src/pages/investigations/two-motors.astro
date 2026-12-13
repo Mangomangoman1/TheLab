@@ -1,0 +1,74 @@
+---
+import Story from '../../layouts/Story.astro'
+import { ArrowRight } from '@lucide/astro'
+import { models, modelURL, partURL, pairURL, type Citation } from '../../data/catalog'
+const [p, , c, , dual] = models
+const sources: Citation[] = [
+  ['Appliance Factory Parts · ' + dual.code, dual.catalog],
+  ['PartsWarehouse · ' + dual.code, dual.warehouse!],
+  ['Midea · ' + dual.code, dual.manufacturerPage],
+  ['Appliance Factory Parts · ' + p.code, p.catalog],
+  ['Appliance Factory Parts · ' + c.code, c.catalog],
+]
+---
+
+<Story index={1} {sources}>
+  <p>
+    Type <a href={modelURL(dual.code)}>{dual.code}</a> into a parts catalog. Find the fan motor, copy the
+    number and use it to look for related machines. It sounds like a straightforward way to build an
+    index.
+  </p>
+  <p>On this particular Midea, the answer depends on which line you copy.</p>
+  <h2>Two routes through the same list</h2>
+  <p>
+    Appliance Factory Parts has two motor numbers under this one model. The first also appears on Midea’s
+    C1. The second is listed for the P1. Those two machines differ on a feature you might care about when
+    you get home. Only the P1 has a built-in pump.
+  </p>
+  <div class="exhibit">
+    <div class="micro">Motor / Also listed for</div>
+    {[c, p].map((m) => (
+      <div>
+        <a class="code" href={partURL(m.parts.motor[0])}>
+          {m.parts.motor[0]}
+        </a>
+        <a class="code" href={modelURL(m.code)}>
+          {m.code}
+        </a>
+      </div>
+    ))}
+  </div>
+  <p>
+    Follow either route and you have a true statement about the catalog. Now put the C1 and P1 side by
+    side. They have no motor number in common.
+  </p>
+  <p>
+    That’s a problem for a system that treats “shares a part with” as a way to sort machines into neat
+    groups. A third machine can connect two lists without giving the other two machines anything in
+    common on that row.
+  </p>
+  <h2>What a second catalog can settle</h2>
+  <p>
+    For {dual.code}, <a href={dual.warehouse!}>PartsWarehouse</a> lists only{' '}
+    <span class="code">{c.parts.motor[0]}</span>. That gives us another source for one of the numbers. It
+    doesn’t explain the second one.
+  </p>
+  <p>
+    A supplier could be showing a later replacement alongside an earlier assembly. A production change
+    could have split the model into revisions. A catalog entry could simply be wrong. None of the
+    listings we reviewed gives us a serial-number range that resolves it.
+  </p>
+  <h2>Why the comparison says “Check”</h2>
+  <p>
+    We keep both numbers visible. On any comparison involving this model, the motor row stays in view
+    even when you select differences only. The row shows exactly where the evidence stops.
+  </p>
+  <p>
+    If you’re buying a replacement, keep the full model and serial number together and ask the supplier
+    to confirm the revision before ordering. If you’re comparing two new machines, a common listing alone
+    won’t tell you which runs quieter.
+  </p>
+  <a class="cta" href={pairURL(dual.code, c.code)}>
+    Inspect the motor listings <ArrowRight size={19} />
+  </a>
+</Story>

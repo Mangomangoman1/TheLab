@@ -1,0 +1,246 @@
+---
+import Site from '../../layouts/Site.astro'
+import Share from '../../components/Share.astro'
+import Sources from '../../components/Sources.astro'
+import { ArrowRight } from '@lucide/astro'
+import { brands, familyRows, familyCode, studied, modelURL, familySources } from '../../data/catalog'
+export function getStaticPaths() {
+  return [{ params: { family: familyCode.toLowerCase() } }]
+}
+const groups = brands.map((name) => ({ name, rows: familyRows.filter((m) => m.brand === name) }))
+---
+
+<Site
+  title={'Dehumidifier family ' + familyCode}
+  section="Index"
+  description="Explore 35 portable dehumidifier records filed under one related basic model in AHAM’s 2025 list."
+>
+  <div class="dark">
+    <div class="wrap">
+      <div class="between top">
+        <div class="trail">
+          <a href="/library/">Index</a>
+          <span>Family map</span>
+        </div>
+        <Share />
+      </div>
+      <div class="universe">
+        <div class="sky">
+          <canvas aria-hidden="true"></canvas>
+          {groups.map(({ name, rows }, j) => (
+            <button
+              type="button"
+              data-name={name}
+              data-count={rows.length}
+              aria-pressed={name === 'Midea'}
+              style={{ top: ((j % 8) + 0.5) * 12.5 + '%' }}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+        <div class="catalog">
+          <div class="micro">{familyCode}</div>
+          <h1>
+            One family, <br />
+            sixteen brands.
+          </h1>
+          <p>
+            Each point represents one of 35 dehumidifiers in the 2025 AHAM list. Select a brand to see
+            its models.
+          </p>
+          <div aria-live="polite">
+            {groups.map(({ name, rows }) => (
+              <section data-group={name} hidden={name !== 'Midea'}>
+                <h2 class="between">
+                  {name}{' '}
+                  <span class="fine">
+                    {rows.length} {rows.length === 1 ? 'model' : 'models'}
+                  </span>
+                </h2>
+                {rows.map((m) => (
+                  <a href={modelURL(m.code)} class="rowlink">
+                    <span class="code">{m.code}</span>
+                    {studied(m.code) && <small>Reviewed</small>}
+                    <ArrowRight size={17} />
+                  </a>
+                ))}
+              </section>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap page">
+    <div class="split">
+      <h2>What links these brands?</h2>
+      <div>
+        <p class="lede">
+          All 35 entries point to the same related basic model. That tells us about their energy
+          characteristics. Their parts and features can vary.
+        </p>
+        <p class="note">
+          The arrangement of the lines has no technical meaning. The list describes a single year of
+          production. It can’t tell us which models are still sold today.
+        </p>
+        <a href="/library/?type=Model" class="action">
+          Browse the 35 listings <ArrowRight size={18} />
+        </a>
+      </div>
+    </div>
+    <Sources items={familySources} />
+  </div>
+</Site>
+<script>
+  import { draw } from '../../data/map'
+  const field = document.querySelector<HTMLElement>('.sky')!
+  const names = [...field.querySelectorAll('button')]
+  const lists = [...document.querySelectorAll<HTMLElement>('[data-group]')]
+  function select(brand: string) {
+    names.forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.name === brand)))
+    lists.forEach((el) => (el.hidden = el.dataset.group !== brand))
+    draw(field, names)
+  }
+  function init() {
+    const name = new URLSearchParams(location.search).get('brand')
+    select(names.find((b) => b.dataset.name === name)?.dataset.name || 'Midea')
+  }
+  names.forEach((b) =>
+    b.addEventListener('click', () => {
+      const name = b.dataset.name!
+      history.replaceState(null, '', '?brand=' + encodeURIComponent(name))
+      select(name)
+    }),
+  )
+  init()
+  new ResizeObserver(() => draw(field, names)).observe(field)
+  document.fonts.ready.then(() => draw(field, names))
+  window.addEventListener('pageshow', init)
+</script>
+<style>
+  .dark {
+    color: #eff9ff;
+    background: #091421;
+    --rule: #334253;
+    --muted: #a9bdce;
+    --red: #87ffdc;
+    --ink: #eff9ff;
+  }
+  .top {
+    padding-top: 26px;
+  }
+  .universe {
+    display: grid;
+    grid-template-columns: 36% 61%;
+    gap: 3%;
+    align-items: center;
+    min-height: 760px;
+    padding: 34px 0 74px;
+  }
+  .catalog {
+    grid-area: 1/1;
+  }
+  .micro {
+    color: var(--red);
+  }
+  h1 {
+    font-size: clamp(42px, 4.3vw, 68px);
+    margin-block: 0.36em;
+  }
+  .catalog > div:last-child {
+    min-height: 330px;
+  }
+  .catalog p {
+    color: #b1c6d7;
+    font-size: clamp(16px, 1.25vw, 20px);
+    max-width: 37ch;
+  }
+  .catalog section {
+    margin-top: 32px;
+    animation: enter 0.25s ease-out;
+  }
+  .catalog h2 {
+    font-size: 23px;
+    letter-spacing: -0.03em;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 16px;
+    color: var(--red);
+  }
+  .catalog .rowlink {
+    padding: 13px 0;
+    gap: 9px;
+  }
+  small {
+    color: #9db5c9;
+    font-size: 12px;
+    margin-left: auto;
+  }
+  .rowlink small + svg {
+    margin-left: 0;
+  }
+  .sky {
+    grid-area: 1/2;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1.2;
+    min-height: 500px;
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+  }
+  .sky button {
+    position: absolute;
+    transform: translateY(-50%);
+    font-size: clamp(14px, 1.24vw, 20px);
+    min-height: 40px;
+    color: #c3dbef;
+    letter-spacing: -0.028em;
+  }
+  .sky button[aria-pressed='true'],
+  .sky button:hover {
+    color: var(--red);
+  }
+  .sky button[aria-pressed='true'] {
+    font-weight: 620;
+  }
+  @media (max-width: 950px) {
+    .universe {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      min-height: 0;
+      gap: 0;
+      padding-block: 26px 40px;
+    }
+    .catalog {
+      display: contents;
+    }
+    .catalog h1 {
+      font-size: clamp(39px, 7.3vw, 64px);
+    }
+    .catalog h1 br {
+      display: none;
+    }
+
+    .catalog p {
+      max-width: 60ch;
+    }
+    .catalog > div:last-child {
+      order: 3;
+      min-height: 0;
+    }
+    .sky {
+      order: 2;
+      min-height: 375px;
+      max-width: 650px;
+      margin: 18px auto 0;
+    }
+    .sky button {
+      font-size: clamp(12px, 2.85vw, 16px);
+    }
+  }
+</style>

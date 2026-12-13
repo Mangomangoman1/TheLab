@@ -1,0 +1,201 @@
+[
+  {
+    "code": "MAD50P1AWS",
+    "manufacturerPage": "https://www.midea.com/us/store/cooling-and-heating/dehumidifiers/midea-smart-dehumidifier-maximum-power.mad50p1aws",
+    "energyId": 2375303,
+    "pump": "Yes",
+    "note": "Midea lists a built-in pump for lifting collected water to a sink. Check the required lift against the manual for your installation.",
+    "catalog": "https://www.appliancefactoryparts.com/dehumidifiers/midea/mad50p1aws.html",
+    "warehouse": "https://www.partswarehouse.com/Midea-Dehumidifier-MAD50P1AWS-s/946042.htm",
+    "capacity": 49.66,
+    "efficiency": 1.9,
+    "parts": {
+      "board": [
+        "17120100A04094"
+      ],
+      "motor": [
+        "11002012033875"
+      ],
+      "sensor": [
+        "17120100000344"
+      ],
+      "compressor": [
+        "11103010019038"
+      ],
+      "filter": [
+        "12120100A12682"
+      ],
+      "tank": [
+        "12120100A16385"
+      ]
+    },
+    "reference": "https://qualifiedproducts.dcseu.com/dcseu/products/details/911159?productTechnologyId=5&searchGroup=Dehumidifiers",
+    "captured": "2025-09-08"
+  },
+  {
+    "code": "PAD50P1ABL",
+    "manufacturerPage": "https://us.pelonis.com/shop/pad50c1abl-50-pint-dehumidifier-with-pump/",
+    "energyId": 2348402,
+    "pump": "Check label",
+    "note": "Pelonis lists a pump, but its heading says PAD50C1ABL and its model field says PAD50P1ABL. The page gives an efficiency of 1.8 L/kWh. The exact ENERGY STAR record below gives 1.9. Confirm the model label before relying on either claim.",
+    "catalog": "https://www.appliancefactoryparts.com/dehumidifiers/pelonis/pad50p1abl.html",
+    "warehouse": "https://www.partswarehouse.com/Midea-Pelonis-Dehumidifier-PAD50P1ABL-s/947411.htm",
+    "capacity": 49.66,
+    "efficiency": 1.9,
+    "parts": {
+      "board": [
+        "17120100A04094"
+      ],
+      "motor": [
+        "11002012033875"
+      ],
+      "sensor": [
+        "17120100000344"
+      ],
+      "compressor": [
+        "11103010016873"
+      ],
+      "filter": [
+        "12120100006039"
+      ],
+      "tank": [
+        "12120100A17178"
+      ]
+    },
+    "reference": "https://qualifiedproducts.dcseu.com/dcseu/products/details/911234?productTechnologyId=5&searchGroup=Dehumidifiers",
+    "captured": "2025-09-27"
+  },
+  {
+    "code": "MAD50C1AWS",
+    "manufacturerPage": "https://www.midea.com/us/store/cooling-and-heating/dehumidifiers/midea-smart-dehumidifier-maximum-power.mad50c1aws",
+    "energyId": 2375302,
+    "pump": "No",
+    "note": "The model number differs from MAD50P1AWS by one letter. Midea lists no built-in pump here, although both models list the same water tank and filter.",
+    "catalog": "https://www.appliancefactoryparts.com/dehumidifiers/midea/mad50c1aws.html",
+    "warehouse": null,
+    "capacity": 49.66,
+    "efficiency": 1.9,
+    "parts": {
+      "board": [
+        "17120100A04913"
+      ],
+      "motor": [
+        "11002012042236"
+      ],
+      "sensor": [
+        "17120100000344"
+      ],
+      "compressor": [
+        "11103010023817"
+      ],
+      "filter": [
+        "12120100A12682"
+      ],
+      "tank": [
+        "12120100A16385"
+      ]
+    },
+    "reference": "https://qualifiedproducts.dcseu.com/dcseu/products/details/911158?productTechnologyId=5&searchGroup=Dehumidifiers",
+    "captured": "2025-09-26"
+  },
+  {
+    "code": "MAD50PS1WS",
+    "manufacturerPage": "https://www.midea.com/us/Heating_Cooling/Dehumidifiers/midea-50-pt--smart-dehumidifier-for-basement--room--or-garage---.mad50ps1ws",
+    "energyId": 2370701,
+    "pump": "Yes",
+    "note": "Midea lists a built-in pump. Five of the six part numbers we checked also appear on MAD50P1AWS. The main control board is the exception.",
+    "catalog": "https://www.appliancefactoryparts.com/dehumidifiers/midea/mad50ps1ws.html",
+    "warehouse": "https://www.partswarehouse.com/Midea-Dehumidifier-MAD50PS1WS-s/946051.htm",
+    "capacity": 49.66,
+    "efficiency": 1.9,
+    "parts": {
+      "board": [
+        "17120100A04273"
+      ],
+      "motor": [
+        "11002012033875"
+      ],
+      "sensor": [
+        "17120100000344"
+      ],
+      "compressor": [
+        "11103010019038"
+      ],
+      "filter": [
+        "12120100A12682"
+      ],
+      "tank": [
+        "12120100A16385"
+      ]
+    },
+    "reference": "https://images.thdstatic.com/catalog/pdfImages/16/16e5669d-7915-4cca-ab0c-54a9f4e6cfbd.pdf",
+    "captured": "2024-01-11"
+  },
+  {
+    "code": "MAD50PS1WBL",
+    "manufacturerPage": "https://www.midea.com/us/Heating_Cooling/Dehumidifiers/midea-smartdry-dehumidifier-smartconnect.mad50ps1wbl",
+    "energyId": 2370899,
+    "pump": "Yes",
+    "note": "Midea lists a built-in pump. Appliance Factory Parts lists two motor numbers, while PartsWarehouse lists only one. A specific production run could use a different revision.",
+    "catalog": "https://www.appliancefactoryparts.com/dehumidifiers/midea/mad50ps1wbl.html",
+    "warehouse": "https://www.partswarehouse.com/Midea-50-PINT-SMARTDRY-DEHUMIDIFIER-MAD50PS1WBL-s/946050.htm",
+    "capacity": 49.66,
+    "efficiency": 1.9,
+    "parts": {
+      "board": [
+        "17120100A04912"
+      ],
+      "motor": [
+        "11002012042236",
+        "11002012033875"
+      ],
+      "sensor": [
+        "17120100000344"
+      ],
+      "compressor": [
+        "11103010023817"
+      ],
+      "filter": [
+        "12120100A08103"
+      ],
+      "tank": [
+        "12120100A08280"
+      ]
+    },
+    "reference": "https://linqcdn.avbportal.com/documents/70fb2335-eac7-4224-a4f2-622b7dd51648.pdf",
+    "captured": "2025-04-16"
+  },
+  {
+    "code": "KSTAD504F",
+    "manufacturerPage": "https://keystone-products.com/product/KEYDH/KSTAD504F",
+    "energyId": 2508217,
+    "pump": "Unconfirmed",
+    "note": "Keystone describes continuous drainage to a low drain. Its specifications do not establish a built-in pump. AHAM identifies this as Keystone even though the parts catalogs file the model under Midea.",
+    "catalog": "https://www.appliancefactoryparts.com/dehumidifiers/midea/kstad504f.html",
+    "warehouse": "https://www.partswarehouse.com/Midea-Keystone-Dehumidifier-KSTAD504F-s/945841.htm",
+    "capacity": 49.66,
+    "efficiency": 1.9,
+    "parts": {
+      "board": [
+        "17120100004034"
+      ],
+      "motor": [
+        "11002012042236"
+      ],
+      "sensor": [
+        "17120100000344"
+      ],
+      "compressor": [
+        "11103010023817"
+      ],
+      "filter": [
+        "12120100A02255"
+      ],
+      "tank": [
+        "12120100A16216"
+      ]
+    },
+    "reference": "https://linqcdn.avbportal.com/documents/b6ed84f3-074c-4a91-9e3b-cb04f5b8b697.pdf",
+    "captured": "2024-07-12"
+  }
+]

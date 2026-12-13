@@ -1,0 +1,117 @@
+---
+import Story from '../../layouts/Story.astro'
+import { ArrowRight } from '@lucide/astro'
+import {
+  familyURL,
+  familySources,
+  models,
+  modelURL,
+  pairURL,
+  partURL,
+  boardSource,
+  type Citation,
+} from '../../data/catalog'
+const [p, pel, c] = models
+const sources: Citation[] = [
+  ['Object Lab · Certification records and AHAM extract', '/evidence/'],
+  ['Reliable Parts · Both listings for ' + p.parts.board[0], boardSource],
+  ...[p, pel, c].map((m): Citation => ['Appliance Factory Parts · ' + m.code, m.catalog]),
+  ...[p, pel].map((m): Citation => ['PartsWarehouse · ' + m.code, m.warehouse!]),
+  ...[p, pel, c].map((m): Citation => [m.brand + ' · ' + m.code, m.manufacturerPage]),
+  ...familySources.slice(1),
+]
+---
+
+<Story index={0} {sources}>
+  <p>
+    Imagine peeling the labels off three dehumidifiers. Two came from Midea, one from Pelonis. If you had
+    to put two of the machines together based on the electronics inside, which two would you pick?
+  </p>
+  <p>
+    The obvious bet is Midea. The model numbers on its machines differ by a single letter. But when we
+    looked up replacement control boards, the closest pair crossed the brand line.
+  </p>
+  <div class="exhibit">
+    <div class="micro">Model / Main control board</div>
+    {[p, pel, c].map((m) => (
+      <div>
+        <a class="code" href={modelURL(m.code)}>
+          {m.brand} {m.code}
+        </a>
+        <a class="code" href={partURL(m.parts.board[0])}>
+          {m.parts.board[0]}
+        </a>
+      </div>
+    ))}
+  </div>
+  <p>
+    Try following the first two numbers on the right. They lead to the same record. A separate supplier,{' '}
+    <a href={boardSource}>Reliable Parts</a>, lists both models against that board, too. Suppliers can
+    draw from the same underlying parts database, so agreement has limits.
+  </p>
+  <h2>Where the trail started</h2>
+  <p>
+    In the 2025 dehumidifier list published by the Association of Home Appliance Manufacturers, a column
+    called “Related Basic Model Number” kept repeating the same code. Across four pages we counted{' '}
+    <a href={familyURL}>35 entries under 16 brand names</a>, all tied to{' '}
+    <span class="code">MDUDP-50AEN8-BA9B</span>.
+  </p>
+  <p>
+    That code groups machines for verification. The three we followed all have the same historical ENERGY
+    STAR figures, 49.66 pints of water removal per day and 1.9 liters per kilowatt-hour. Neither figure
+    tells you whether a machine can lift that water up to a sink.
+  </p>
+  <p>
+    Midea’s <a href={modelURL(p.code)}>P1</a> has a pump. The <a href={modelURL(c.code)}>C1</a> doesn’t.
+    The Pelonis page advertises one, but the heading names a different model from the specification
+    field. Even the efficiency on that page differs from the certified record. We’d want a photo of the
+    actual label.
+  </p>
+  <h2>How far does the match go?</h2>
+  <p>
+    We took the Midea P1 and the Pelonis and counted every distinct, model-specific replacement number we
+    could match within each of two catalogs. We stripped vendor prefixes, kept all fourteen characters of
+    each identifier and excluded generic accessories.
+  </p>
+  <div class="exhibit">
+    <div class="micro">Shared numbers across the two brands</div>
+    <div>
+      <span>
+        Appliance Factory Parts
+        <br />
+        <span class="fine">44 Midea · 46 Pelonis</span>
+      </span>
+      <span class="num">23</span>
+    </div>
+    <div>
+      <span>
+        PartsWarehouse
+        <br />
+        <span class="fine">47 Midea · 49 Pelonis</span>
+      </span>
+      <span class="num">26</span>
+    </div>
+  </div>
+  <p>
+    Every one of the first 23 matches appeared again in the second catalog. A capacitor box and two
+    capacitors accounted for the difference. Adding the two counts would count those first 23 twice.
+  </p>
+  <p>
+    The two brands also share a fan motor listing. But the compressor tells a different story. Each of
+    the three has its own number. For the tank and filter, it’s the Mideas that match.
+  </p>
+  <h2>The question to ask first</h2>
+  <p>
+    If the sink is above the machine, start with the pump and the lift specified in the manual. If you
+    need a filter, start with the filter number. Each question produces its own pair of closest
+    relatives.
+  </p>
+  <p>
+    One question the catalogs leave open is what shipped inside the machines. A replacement assembly may
+    have changed during production. To answer that we’d need units with documented revisions, and a look
+    inside.
+  </p>
+  <a class="cta" href={pairURL(p.code, pel.code)}>
+    Compare Midea and Pelonis <ArrowRight size={19} />
+  </a>
+</Story>

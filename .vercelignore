@@ -1,0 +1,8 @@
+design/
+research/
+tests/
+*.md
+playwright.config.*
+.env*
+test-results/
+playwright-report/

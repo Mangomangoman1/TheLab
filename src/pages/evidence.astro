@@ -1,0 +1,214 @@
+---
+import Site from '../layouts/Site.astro'
+import { Download, ArrowUpRight } from '@lucide/astro'
+import {
+  modelURL,
+  familyCode,
+  familyURL,
+  register,
+  models,
+  reviewDate,
+  brands,
+  familyRows,
+} from '../data/catalog'
+---
+
+<Site
+  title="Source records"
+  section="Index"
+  description="Check the 35 model identifiers, historical ENERGY STAR ratings and catalog entries used to compare portable dehumidifiers."
+>
+  <div class="wrap page">
+    <div class="page-head">
+      <div class="trail">
+        <a href="/library/">Index</a>
+        <span>Evidence</span>
+      </div>
+      <h1>Source records</h1>
+      <p class="lede">
+        The fields behind the comparison, transcribed from historical records. Some original files have
+        gone offline. We’ve kept their addresses so you can trace each entry.
+      </p>
+    </div>
+    <div class="between downloads">
+      <a href="/collection.json" download class="cta">
+        <Download size={17} /> Download data (JSON)
+      </a>
+      <span class="fine">Reviewed {reviewDate}</span>
+    </div>
+    <section class="section">
+      <h2>ENERGY STAR ratings</h2>
+      <p class="note">
+        US portable dehumidifiers. Each date is the capture date printed on the historical rating sheet.
+        The reference links point to the DC Sustainable Energy Utility’s listing or to a copy of the
+        sheet. Certification and availability may have changed since then.
+      </p>
+      <div class="ratings">
+        <div class="line micro" aria-hidden="true">
+          <span>Model</span>
+          <span>Record ID</span>
+          <span>Captured</span>
+          <span>Pints/day</span>
+          <span>L/kWh</span>
+          <span>Reference</span>
+        </div>
+        {models.map((m) => (
+          <div class="line">
+            <a class="textlink code" href={modelURL(m.code)}>
+              {m.code}
+            </a>
+            <span class="code">
+              <b>ID </b>
+              {m.energyId}
+            </span>
+            <span>
+              <b>Captured </b>
+              {m.captured}
+            </span>
+            <span>
+              {m.capacity}
+              <b> pints/day</b>
+            </span>
+            <span>
+              {m.efficiency}
+              <b> L/kWh</b>
+            </span>
+            <a href={m.reference} class="inline textlink">
+              {m.reference.includes('dcseu') ? 'DCSEU' : 'PDF copy'} <ArrowUpRight size={16} />
+            </a>
+          </div>
+        ))}
+      </div>
+      <details>
+        <summary>Original ENERGY STAR addresses</summary>
+        <p class="note">
+          The original links for the first five records returned errors when checked. For Keystone, we
+          only have the PDF copy linked above.
+        </p>
+        {models.slice(0, 5).map((m) => (
+          <a href={m.energy} class="rowlink">
+            {m.code} · {m.energyId} <ArrowUpRight size={16} />
+          </a>
+        ))}
+      </details>
+    </section>
+    <section class="section">
+      <h2>AHAM verification list, 2025</h2>
+      <p class="note">
+        We counted each row whose related basic model field was exactly{' '}
+        <a class="textlink" href={familyURL}>
+          {familyCode}
+        </a>
+        , including the one where the model field contains that same code. We standardized the
+        capitalization and spacing of brand names. The{' '}
+        <a class="textlink" href={register}>
+          original list
+        </a>{' '}
+        may be unavailable.
+      </p>
+      <dl class="ruled">
+        {brands.map((name) => (
+          <div>
+            <dt>{name}</dt>
+            <dd>
+              {familyRows
+                .filter((m) => m.brand === name)
+                .map((m) => (
+                  <a class="textlink code" href={modelURL(m.code)}>
+                    {m.code}
+                  </a>
+                ))}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+    <section class="section">
+      <h2>Service catalogs</h2>
+      <p class="note">
+        Open a reviewed model above for individual catalog links. The download includes all six component
+        types in the comparison. The first investigation separately counts catalog-wide matches for two
+        of the models.
+      </p>
+      <a href="/about/" class="action">
+        How we review evidence <ArrowUpRight size={17} />
+      </a>
+    </section>
+  </div>
+</Site>
+<style>
+  .page {
+    max-width: 1160px;
+  }
+  .line,
+  dl > div {
+    display: grid;
+    gap: 15px;
+    align-items: center;
+    border-bottom: 1px solid var(--rule);
+    padding: 17px 0;
+    line-height: 1.4;
+  }
+  .line {
+    grid-template-columns: 1.28fr 1fr 1.2fr 0.95fr 0.85fr 1fr;
+    font-variant-numeric: tabular-nums;
+  }
+  .line b {
+    display: none;
+  }
+  .line .inline {
+    gap: 5px;
+  }
+  .micro {
+    color: var(--muted);
+    font-size: 12px;
+    border-color: var(--ink);
+  }
+  .note {
+    max-width: 85ch;
+    margin-bottom: 20px;
+    font-size: 16px;
+  }
+  details {
+    margin-top: 22px;
+  }
+  summary {
+    cursor: pointer;
+  }
+  dl > div {
+    grid-template-columns: 24% 1fr;
+    align-items: start;
+  }
+  dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 25px;
+  }
+  @media (max-width: 810px) {
+    .line {
+      grid-template-columns: 1fr 1fr;
+      font-size: 14px;
+      gap: 10px;
+    }
+    .line b {
+      display: inline;
+      font-weight: 400;
+    }
+    .micro {
+      display: none;
+    }
+    .line span:nth-child(3) {
+      grid-column: 1/3;
+      grid-row: 2;
+    }
+    .downloads {
+      flex-wrap: wrap;
+    }
+    dl > div {
+      grid-template-columns: 1fr;
+    }
+    dt {
+      font-weight: 580;
+    }
+  }
+</style>

@@ -1,0 +1,34 @@
+---
+interface Props {
+  image?: string
+  alt?: string
+}
+const { image = 'whole', alt = 'Concept image of a portable dehumidifier' } = Astro.props
+---
+
+<figure class={'photo ' + image}>
+  <img src={image === 'whole' ? '/archive.webp' : '/details.webp'} loading="lazy" alt={alt} />
+</figure>
+<style>
+  .photo {
+    overflow: hidden;
+    aspect-ratio: 1;
+    position: relative;
+    background: #e2ded5;
+  }
+  .photo img {
+    display: block;
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+  }
+  .photo:not(.whole) img {
+    width: 201%;
+    max-width: none;
+  }
+  .photo.compressor img {
+    left: -101%;
+  }
+</style>

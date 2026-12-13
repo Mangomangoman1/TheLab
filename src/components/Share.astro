@@ -1,0 +1,29 @@
+---
+import { Link } from '@lucide/astro'
+const { label = 'Copy link' } = Astro.props
+---
+
+<button class="action share" type="button" data-share>
+  <Link size={17} />
+  <span aria-live="polite">{label}</span>
+</button>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-share]').forEach((button) => {
+    const text = button.querySelector('span')!
+    const label = text.textContent
+    let timer: ReturnType<typeof setTimeout>
+    button.addEventListener('click', async () => {
+      const url = window.location.href
+      try {
+        await navigator.clipboard.writeText(url)
+        text.textContent = 'Link copied'
+        clearTimeout(timer)
+        timer = setTimeout(() => {
+          text.textContent = label
+        }, 2200)
+      } catch {
+        window.prompt('Copy this address', url)
+      }
+    })
+  })
+</script>

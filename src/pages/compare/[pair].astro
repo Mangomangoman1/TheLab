@@ -1,0 +1,12 @@
+---
+import Comparison from '../../components/Comparison.astro'
+import { pairs } from '../../data/catalog'
+export function getStaticPaths() {
+  return pairs.map(({ left, right }) => ({
+    params: { pair: (left.code + '-vs-' + right.code).toLowerCase() },
+    props: { left, right },
+  }))
+}
+---
+
+<Comparison left={Astro.props.left} right={Astro.props.right} />

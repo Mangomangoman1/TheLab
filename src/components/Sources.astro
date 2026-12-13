@@ -1,0 +1,27 @@
+---
+import { ArrowUpRight } from '@lucide/astro'
+import { reviewDate } from '../data/catalog'
+interface Props {
+  items: [string, string][]
+  title?: string
+}
+const { items, title = 'Sources' } = Astro.props
+---
+
+<section class="source-block" aria-label={title}>
+  <div class="between">
+    <h2>{title}</h2>
+    <span class="fine">Checked {reviewDate}</span>
+  </div>
+  <ol>
+    {items.map(([name, link], i) => (
+      <li>
+        <a href={link} target={link.startsWith('/') ? undefined : '_blank'} rel="noopener noreferrer">
+          <span class="code">{String(i + 1).padStart(2, '0')}</span>
+          {name}
+          <ArrowUpRight size={17} />
+        </a>
+      </li>
+    ))}
+  </ol>
+</section>
